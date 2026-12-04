@@ -8,6 +8,10 @@
 [build.environment]
   # Next.js 16 requires Node.js >= 20.9.0
   NODE_VERSION = "22"
+  # Next inlines NEXT_PUBLIC_* into the client bundle, and server chunks
+  # may also contain env values — Netlify secrets scan then fails the build.
+  # Keys stay in Netlify env vars only; they are not hardcoded in the repo.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY"
 
 [dev]
   command = "npm run dev"

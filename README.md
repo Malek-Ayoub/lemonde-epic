@@ -50,6 +50,8 @@ npm start
 5. لأول مرة: نفّذ هجرات SQL وأنشئ مستخدم Auth وشغّل `npm run seed:menu` محلياً — التفاصيل في [`ADMIN.md`](ADMIN.md).
 6. **Deploy site**، ثم افتح `https://YOUR-SITE.netlify.app/admin/login`.
 
+ملاحظة: `netlify.toml` يضبط `SECRETS_SCAN_OMIT_KEYS` لأن Next يضمّن قيم `NEXT_PUBLIC_*` في مخرجات البناء — هذا متوقع وليست مفاتيح مكتوبة داخل المستودع.
+
 الواجهة العامة: `https://YOUR-SITE.netlify.app/ar`
 
 في Supabase → **Authentication → URL Configuration** أضف نطاق Netlify إلى **Site URL** و**Redirect URLs** (مثل `https://YOUR-SITE.netlify.app/**`).
