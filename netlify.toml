@@ -1,0 +1,14 @@
+# Next.js on Netlify (OpenNext adapter is applied automatically).
+# Do not pin @netlify/plugin-nextjs unless you intentionally want to freeze the adapter.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 requires Node.js >= 20.9.0
+  NODE_VERSION = "22"
+
+[dev]
+  command = "npm run dev"
+  targetPort = 3000

@@ -1,26 +1,202 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* Rich, deep editorial look: cool charcoal base, gold ink-on-dark. */
+/* Brand accent tokens default to the shared blend and are overridden   */
+/* per restaurant at runtime via inline CSS variables.                  */
+/* ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Shared dark surfaces */
+  --background: #14181e; /* cool charcoal */
+  --surface: #1c222b; /* slightly lifted panel */
+  --foreground: #d4af37; /* gold ink (primary writing color) */
+  --muted: #c9b88a; /* soft muted gold */
+  --hairline: #3a424e; /* subtle border on dark */
+
+  /* Brand accents (shared defaults — overridden per restaurant) */
+  --brand-accent: #7393B3;
+  --brand-accent-soft: #1a2838;
+  --brand-accent-contrast: #ffffff;
+  --brand-detail: #d4af37; /* gold */
+
+  /* Combined identity (homepage): Le Monde steel-blue × Epic warm gold */
+  --brand-purple: #7393B3; /* Le Monde primary */
+  --brand-green: #f3b762; /* Epic primary */
+  /* Neutral gray band for the shared header / homepage upper wash */
+  --brand-blend: #2f2f2f;
+
+  /* Menu chrome — header hidden on restaurant pages */
+  --site-header-h: 3.25rem;
+  --menu-bar-h: 3.5rem;
+  --menu-credit-h: 2rem;
+  --menu-surface: #2c3542;
 }
 
+/* Expose tokens as Tailwind utilities (bg-background, text-brand, etc.). */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+
+  --color-brand: var(--brand-accent);
+  --color-brand-soft: var(--brand-accent-soft);
+  --color-brand-contrast: var(--brand-accent-contrast);
+  --color-brand-detail: var(--brand-detail);
+
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-green: var(--brand-green);
+  --color-brand-blend: var(--brand-blend);
+
+  /* Font families are wired to next/font CSS variables in the layout.
+     Latin UI uses Playfair Display site-wide (homepage "Le Monde" face). */
+  --font-sans: var(--font-display);
+  --font-serif: var(--font-display);
+  --font-arabic: var(--font-ar);
+  /* Theme keys stay single-token; full stacks are applied via utility classes below. */
+  --font-menu-en: var(--font-display);
+  --font-menu-en-display: var(--font-display);
+  --font-menu-ar: var(--font-aref-ruqaa);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Same Playfair stack as homepage restaurant names (`font-serif`). */
+.font-menu-en,
+.font-menu-en-display {
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+}
+.font-menu-ar {
+  font-family: "Sultan Nizar Pro", var(--font-aref-ruqaa), var(--font-ar), serif;
+}
+
+/* Arabic has no Latin serif/sans glyphs, so map both display and body
+   typography to the Arabic typeface on Arabic pages for a consistent look. */
+:lang(ar) {
+  --font-display: var(--font-ar);
+  --font-body: var(--font-ar);
+}
+
+@media (min-width: 640px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --site-header-h: 4.25rem;
+  }
+}
+
+/* Arabic letters join; any letter-spacing breaks the joins. Unlayered, so it
+   wins over tracking utilities wherever Arabic text appears. */
+:lang(ar),
+:lang(ar) * {
+  letter-spacing: normal;
+}
+
+/* Full-page vertical menu: each slide fills the scroller viewport. */
+.menu-scroller {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+[data-menu-scroller] > [data-menu-slide] {
+  flex: 0 0 100%;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Horizontal scroller helpers (symmetric, so they work in LTR and RTL). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.scroller-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 0.5rem,
+    #000 calc(100% - 0.5rem),
+    transparent 100%
+  );
+}
+/* Never dim or clip a focus ring that sits near the scroller's edge. */
+.scroller-fade:focus-within {
+  mask-image: none;
+}
+
+/* Homepage destination-tree motion (app-style fork). */
+@keyframes home-tree-draw {
+  from {
+    stroke-dashoffset: 180;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes home-tree-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.home-tree-draw {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: home-tree-draw 0.9s ease-out forwards;
+}
+.home-tree-draw-delay-1 {
+  animation-delay: 0.25s;
+}
+.home-tree-draw-delay-2 {
+  animation-delay: 0.4s;
+}
+.home-tree-fade {
+  opacity: 0;
+  animation: home-tree-fade 0.7s ease-out forwards;
+}
+.home-tree-fade-delay-3 {
+  animation-delay: 0.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tree-draw,
+  .home-tree-fade {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Visible keyboard focus for interactive controls across the menu experience.
+   In the base layer so component-level `focus-visible:outline-offset-*`
+   utilities can override the offset (e.g. inside clipping scrollers). */
+/* (Unlayered CSS always beats layered utilities, hence the base layer.) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+  }
 }

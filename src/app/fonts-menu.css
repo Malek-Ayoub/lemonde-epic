@@ -1,0 +1,13 @@
+/* Licensed Arabic menu face — drop the file into /public/fonts to activate. */
+@font-face {
+  font-family: "Sultan Nizar Pro";
+  src:
+    local("Sultan Nizar Pro"),
+    local("SultanNizarPro"),
+    url("/fonts/SultanNizarPro.woff2") format("woff2"),
+    url("/fonts/SultanNizarPro.ttf") format("truetype"),
+    url("/fonts/SultanNizarPro.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
